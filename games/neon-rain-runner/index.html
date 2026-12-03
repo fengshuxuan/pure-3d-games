@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>雨夜霓虹 · 极速穿梭 // NEON RAIN OVERPASS</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="./src/styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../../vendor/three/build/three.module.js",
+        "three/addons/": "../../vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- Subtle rain vignette & overdrive edge glow -->
+  <div id="fx-overlay"></div>
+  <div id="damage-flash"></div>
+
+  <!-- Top Tactical HUD -->
+  <header id="hud-top" class="hud hidden">
+    <div class="hud-card telemetry-left">
+      <div class="sector-row">
+        <span class="pulse-dot"></span>
+        <span id="sector-label">SECTOR 01 · 九龍高架</span>
+      </div>
+      <div class="score-row">
+        <span class="label">SCORE</span>
+        <span id="score-val" class="mono-num">000000</span>
+      </div>
+      <div class="sub-metrics">
+        <span>DIST <strong id="dist-val">0.00</strong> km</span>
+        <span class="best-metric">BEST <strong id="best-val">0</strong></span>
+      </div>
+    </div>
+
+    <div id="combo-banner" class="combo-banner hidden">
+      <div class="combo-mult" id="combo-mult">×1.0</div>
+      <div class="combo-tag" id="combo-tag">NEAR MISS</div>
+      <div class="combo-bar"><div id="combo-bar-fill"></div></div>
+    </div>
+
+    <div class="hud-card controls-right">
+      <button id="btn-autopilot" class="chip-btn" title="AI 领航代管 (T)">AI 领航: 关</button>
+      <button id="btn-camera" class="chip-btn" title="切换镜头 (C)">镜头: 追尾</button>
+      <button id="btn-bgm" class="chip-btn active" title="背景音乐 (B)">音乐: 开</button>
+      <button id="btn-sound" class="chip-btn active" title="音效开关 (M)">音效: 开</button>
+      <button id="btn-pause" class="chip-btn" title="暂停 (P)">暂停</button>
+    </div>
+  </header>
+
+  <!-- Floating Callout Feed (Near Miss / Overdrive / Sector Up) -->
+  <div id="callout-feed"></div>
+
+  <!-- Bottom Cockpit Speedometer & Shield/Nitro HUD -->
+  <footer id="hud-bottom" class="hud hidden">
+    <div class="hud-card shield-panel">
+      <div class="panel-label">HULL INTEGRITY // 护盾</div>
+      <div id="shield-pips" class="shield-pips">
+        <span class="pip active"></span>
+        <span class="pip active"></span>
+        <span class="pip active"></span>
+      </div>
+      <div class="key-hints">
+        <span><kbd>A</kbd><kbd>D</kbd> 转向</span>
+        <span><kbd>SPACE</kbd> 氮气</span>
+        <span><kbd>SHIFT</kbd> 闪避</span>
+        <span><kbd>S</kbd> 制动</span>
+      </div>
+    </div>
+
+    <div class="hud-card speed-panel">
+      <div class="speed-readout">
+        <span id="speed-val" class="speed-num">180</span>
+        <span class="speed-unit">KM/H</span>
+      </div>
+      <div class="nitro-wrap">
+        <div class="nitro-header">
+          <span>NITRO // 氮气过载</span>
+          <span id="nitro-pct">100%</span>
+        </div>
+        <div class="nitro-track">
+          <div id="nitro-fill"></div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Title Screen Overlay (Live 3D highway cruising behind it) -->
+  <section id="screen-title" class="overlay-screen">
+    <div class="title-card">
+      <div class="jp-eyebrow">NEO-KOWLOON EXPRESSWAY // SECTOR 09</div>
+      <h1 class="game-title">雨夜霓虹<span class="accent">·</span>极速穿梭</h1>
+      <p class="game-subtitle">赛博雨夜高架 · 纯 Three.js 3D 悬浮摩托竞速</p>
+      <div class="feature-tags">
+        <span>湿地霓虹倒影</span>
+        <span>擦身连击充能</span>
+        <span>氮气过载冲刺</span>
+        <span>AI 领航模式</span>
+      </div>
+      <div class="title-actions">
+        <button id="btn-start" class="primary-btn">启动引擎 // START RUN</button>
+        <button id="btn-demo" class="secondary-btn">AI 自动巡航观赏</button>
+      </div>
+      <div class="title-footer">
+        <span><code>A / D</code> 或 <code>← / →</code> 转向</span>
+        <span><code>Space / W</code> 氮气加速</span>
+        <span><code>Shift</code> 侧向闪避</span>
+        <span><code>C</code> 切镜头</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pause Overlay -->
+  <section id="screen-pause" class="overlay-screen hidden">
+    <div class="modal-card">
+      <div class="jp-eyebrow">SYSTEM PAUSED</div>
+      <h2>引擎待机中</h2>
+      <div class="modal-actions">
+        <button id="btn-resume" class="primary-btn">继续穿梭</button>
+        <button id="btn-restart-pause" class="secondary-btn">重新开始</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Game Over Telemetry Overlay -->
+  <section id="screen-gameover" class="overlay-screen hidden">
+    <div class="modal-card gameover-card">
+      <div class="jp-eyebrow">HULL BREACHED // 信号中断</div>
+      <h2>穿梭终止</h2>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <span class="stat-label">最终得分</span>
+          <strong id="go-score" class="stat-val cyan">0</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">历史最高</span>
+          <strong id="go-best" class="stat-val gold">0</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">行驶距离</span>
+          <strong id="go-dist" class="stat-val">0.00 km</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">极限擦身</span>
+          <strong id="go-nearmiss" class="stat-val magenta">0 次</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">最高连击</span>
+          <strong id="go-combo" class="stat-val">×1.0</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">极速记录</span>
+          <strong id="go-topspeed" class="stat-val">0 km/h</strong>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-retry" class="primary-btn">再次出击 (R)</button>
+        <button id="btn-back-title" class="secondary-btn">返回主菜单</button>
+      </div>
+    </div>
+  </section>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

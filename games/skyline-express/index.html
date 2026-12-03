@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>天空蒸汽列车 · 云端织轨 // SKYLINE EXPRESS</title>
+  <link rel="stylesheet" href="./src/styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../../vendor/three/build/three.module.js",
+        "three/addons/": "../../vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  <div id="vignette"></div>
+
+  <!-- Floating 3D-projected Island Name & Cargo Tags -->
+  <div id="island-labels"></div>
+
+  <!-- Top Left Station Master Ledger -->
+  <header id="hud-top-left" class="brass-card title-card">
+    <div class="title-head">
+      <span class="crest">🚂</span>
+      <div>
+        <h1>天空蒸汽列车</h1>
+        <p class="sub">云端织轨 · 浮空群岛铁道志</p>
+      </div>
+    </div>
+    <div class="metrics-row">
+      <div class="m-box">
+        <span>繁荣度</span>
+        <strong id="prosperity-val">120</strong>
+      </div>
+      <div class="m-sep"></div>
+      <div class="m-box">
+        <span>已连浮岛</span>
+        <strong id="connected-val">3 / 8</strong>
+      </div>
+      <div class="m-sep"></div>
+      <div class="m-box">
+        <span>运行列车</span>
+        <strong id="trains-val">1 列</strong>
+      </div>
+      <div class="m-sep"></div>
+      <div class="m-box">
+        <span>送达货邮</span>
+        <strong id="deliveries-val">0</strong>
+      </div>
+    </div>
+  </header>
+
+  <!-- Top Right Sky Mood & View Controls -->
+  <aside id="hud-top-right" class="right-stack">
+    <div class="brass-card bar-row" role="group" aria-label="天色氛围">
+      <button class="mood-btn active" data-mood="sunset">晚霞</button>
+      <button class="mood-btn" data-mood="day">晴空</button>
+      <button class="mood-btn" data-mood="dawn">樱晨</button>
+      <button class="mood-btn" data-mood="night">星夜</button>
+    </div>
+    <div class="brass-card bar-row">
+      <button id="btn-cam" class="act-btn" title="切换视角 (C)">视角: 全景</button>
+      <button id="btn-whistle" class="act-btn" title="列车鸣笛 (Space)">鸣笛 呜—</button>
+      <button id="btn-bgm" class="act-btn active" title="背景音乐开关 (B)">音乐: 开</button>
+      <button id="btn-sound" class="act-btn active" title="蒸汽汽笛音效开关 (M)">音效: 开</button>
+      <button id="btn-photo" class="act-btn" title="纯净赏景 (H)">赏景</button>
+    </div>
+  </aside>
+
+  <!-- Center Toast Feed -->
+  <div id="toast-feed"></div>
+
+  <!-- Exit Photo Mode Button -->
+  <button id="btn-exit-photo" class="exit-photo hidden">退出赏景 (H)</button>
+
+  <!-- Bottom Railway Dispatch Dock -->
+  <footer id="hud-bottom" class="brass-card dock">
+    <div class="dock-tools">
+      <button id="tool-build" class="dock-btn active" data-mode="build">
+        <span class="k-tag">1</span>
+        <div class="d-text">
+          <strong>铺设云轨</strong>
+          <small>依次点击两座浮岛架桥</small>
+        </div>
+      </button>
+      <button id="tool-remove" class="dock-btn danger" data-mode="remove">
+        <span class="k-tag">2</span>
+        <div class="d-text">
+          <strong>拆除铁轨</strong>
+          <small>点击两座已连浮岛拆桥</small>
+        </div>
+      </button>
+      <button id="btn-add-train" class="dock-btn gold">
+        <span class="k-tag">+</span>
+        <div class="d-text">
+          <strong>增派蒸汽列车</strong>
+          <small id="train-btn-sub">当前 1/5 列 · 免费增派</small>
+        </div>
+      </button>
+      <button id="btn-auto-net" class="dock-btn">
+        <span class="k-tag">✦</span>
+        <div class="d-text">
+          <strong>一键环岛全通</strong>
+          <small>铺设梦幻云端大环线</small>
+        </div>
+      </button>
+    </div>
+    <div id="status-tip" class="dock-tip">
+      点击任意浮空岛作为起点，再点另一座岛铺设空中铁桥 · 按 <code>C</code> 切跟车/车头视角 · <code>Space</code> 鸣笛
+    </div>
+  </footer>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

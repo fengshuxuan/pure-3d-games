@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>黄金海岸 · 落日公路 // SUNSET COAST DRIVE</title>
+  <link rel="stylesheet" href="./src/styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../../vendor/three/build/three.module.js",
+        "three/addons/": "../../vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  <div id="vignette-overlay"></div>
+  <div id="speed-lines"></div>
+
+  <!-- Top-Left Title & Live Telemetry -->
+  <header id="hud-top-left" class="glass-card">
+    <div class="brand-row">
+      <div class="brand-badge">GT</div>
+      <div>
+        <h1>黄金海岸 · 落日公路</h1>
+        <p class="sub">AMALFI SUNSET HIGHWAY</p>
+      </div>
+    </div>
+    <div class="telemetry-row">
+      <div class="tele-cell">
+        <span>超车积分</span>
+        <strong id="score-val">0</strong>
+      </div>
+      <div class="tele-sep"></div>
+      <div class="tele-cell">
+        <span>里程</span>
+        <strong id="dist-val">0.0 km</strong>
+      </div>
+      <div class="tele-sep"></div>
+      <div class="tele-cell">
+        <span>擦车超车</span>
+        <strong id="overtake-val">0</strong>
+      </div>
+    </div>
+  </header>
+
+  <!-- Top-Center Mode Pill & Timer / Sector Banner -->
+  <div id="hud-top-center">
+    <div class="sector-pill glass-card">
+      <span id="location-label">黄金海岬 · 南向海岸道</span>
+      <span class="pill-sep">|</span>
+      <span id="timer-label">自由兜风</span>
+    </div>
+    <div id="event-toast" class="hidden">极限擦车 +350 ×2</div>
+  </div>
+
+  <!-- Top-Right Interactive Controls -->
+  <nav id="hud-top-right">
+    <div class="ctrl-row">
+      <button id="btn-mode" class="gt-btn active" title="切换超车冲刺 / 自由兜风">模式：超车冲刺</button>
+      <button id="btn-camera" class="gt-btn active" title="切换驾驶视角 (C)">视角：驾驶舱</button>
+    </div>
+    <div class="ctrl-row">
+      <button id="btn-mood" class="gt-btn" title="切换天色时段 (M)">天色：黄金落日</button>
+      <button id="btn-ai" class="gt-btn accent-btn" title="开启/关闭 AI 自动驾驶巡航 (I)">AI 巡航：关</button>
+    </div>
+    <div class="ctrl-row paint-audio-row">
+      <div class="paint-swatches" title="更换超跑车漆">
+        <button class="swatch active" data-paint="rosso" style="--c:#c91f24" aria-label="法拉利红"></button>
+        <button class="swatch" data-paint="pearl" style="--c:#e4e9f0" aria-label="珠光银白"></button>
+        <button class="swatch" data-paint="navy" style="--c:#16386b" aria-label="午夜海蓝"></button>
+        <button class="swatch" data-paint="gold" style="--c:#d6962a" aria-label="托斯卡纳金"></button>
+      </div>
+      <button id="btn-bgm" class="gt-btn active" title="开关海岸配乐">乐 · 开</button>
+      <button id="btn-sfx" class="gt-btn active" title="开关引擎与隧道声浪">声 · 开</button>
+      <button id="btn-reset" class="gt-btn" title="回正车辆 / 重开 (R)">重置</button>
+    </div>
+  </nav>
+
+  <!-- Bottom-Right Automotive Tachometer & Boost Gauge -->
+  <aside id="hud-cluster" class="glass-card">
+    <div class="cluster-top">
+      <div class="speed-block">
+        <strong id="speed-val">0</strong>
+        <span>KM/H</span>
+      </div>
+      <div class="gear-pill">
+        <span class="gear-caption">GEAR</span>
+        <strong id="gear-val">1</strong>
+      </div>
+    </div>
+    <div class="rpm-bar-wrap">
+      <div class="rpm-ticks">
+        <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span class="red">8</span>
+      </div>
+      <div class="rpm-track">
+        <div id="rpm-fill"></div>
+      </div>
+    </div>
+    <div class="boost-row">
+      <span class="boost-label">N₂O 氮气增压</span>
+      <div class="boost-track">
+        <div id="boost-fill"></div>
+      </div>
+      <span id="tunnel-tag" class="tunnel-badge hidden">隧道混响</span>
+    </div>
+  </aside>
+
+  <!-- Bottom-Left Minimal Key Hints -->
+  <footer id="hud-hints">
+    <span><kbd>W</kbd><kbd>S</kbd> 油门/刹车</span>
+    <span><kbd>A</kbd><kbd>D</kbd> 转向</span>
+    <span><kbd>Shift</kbd> N₂O 氮气</span>
+    <span><kbd>Space</kbd> 轻漂移</span>
+    <span><kbd>C</kbd> 驾驶舱/追尾/机盖/航拍</span>
+    <span><kbd>M</kbd> 切天色</span>
+  </footer>
+
+  <!-- Start / Summary Modal -->
+  <div id="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-tag">PURE THREE.JS // COASTAL GT</div>
+      <h2 id="modal-title">黄金海岸 · 落日公路</h2>
+      <p id="modal-desc">
+        驾驶中置 V10 超跑沿 2.8 公里地中海悬崖海景公路驰骋，穿过跨海石拱桥与回声轰鸣的岩壁隧道，在黄金夕阳下灵活穿插社会车流。<br />
+        默认开启<strong>第一人称真实驾驶舱视角</strong>，按 <strong>C</strong> 可随时切追尾、引擎盖与海岸航拍。
+      </p>
+      <div id="modal-stats" class="modal-stats hidden">
+        <div><span>最终积分</span><strong id="stat-score">0</strong></div>
+        <div><span>极限超车</span><strong id="stat-overtakes">0</strong></div>
+        <div><span>最高极速</span><strong id="stat-topspeed">0 km/h</strong></div>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-start-sprint" class="cta-primary">开始超车冲刺</button>
+        <button id="btn-start-cruise" class="cta-secondary">自由落日兜风</button>
+        <button id="btn-start-ai" class="cta-ghost">AI 巡航赏景</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Secrets & Deployment
+.env
+.env.*
+.vercel/
+node_modules/
+dist/
+*.log

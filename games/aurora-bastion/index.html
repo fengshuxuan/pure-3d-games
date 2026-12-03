@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>极光防线 · 冰原晶塔 // AURORA BASTION</title>
+  <link rel="stylesheet" href="./src/styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../../vendor/three/build/three.module.js",
+        "three/addons/": "../../vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  <div id="vignette"></div>
+  <div id="orbital-flash"></div>
+
+  <!-- Screen-space floating damage/gold/pad callouts -->
+  <div id="world-callouts"></div>
+
+  <!-- Top Left Tactical Telemetry -->
+  <header id="hud-top-left" class="glass-card telemetry-card">
+    <div class="brand-head">
+      <div class="crest-hex"><span>✦</span></div>
+      <div>
+        <h1>极光防线 <span class="sep">·</span> 冰原晶塔</h1>
+        <p class="sub">AURORA BASTION // POLAR HEX DEFENSE</p>
+      </div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-box">
+        <span>当前波次</span>
+        <strong id="wave-val">WAVE 01</strong>
+      </div>
+      <div class="stat-sep"></div>
+      <div class="stat-box">
+        <span>晶核能源</span>
+        <strong id="credits-val" class="gold">340</strong>
+      </div>
+      <div class="stat-sep"></div>
+      <div class="stat-box">
+        <span>战术积分</span>
+        <strong id="score-val" class="cyan">00000</strong>
+      </div>
+      <div class="stat-sep"></div>
+      <div class="stat-box">
+        <span>已击毁</span>
+        <strong id="kills-val">0</strong>
+      </div>
+    </div>
+    <div class="core-bar-wrap">
+      <div class="core-label">
+        <span>THERMAL CORE // 地热晶核反应堆</span>
+        <strong id="core-hp-val">20 / 20</strong>
+      </div>
+      <div class="bar-track">
+        <div id="core-hp-fill" class="core-fill"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Top Center Boss Alert & Wave Banner -->
+  <section id="hud-top-center">
+    <div id="boss-bar-wrap" class="glass-card boss-card hidden">
+      <div class="boss-head">
+        <span class="warn-pill">BOSS ALERT</span>
+        <span id="boss-name">「寒渊主宰」六足战争蛛甲</span>
+        <strong id="boss-hp-text">100%</strong>
+      </div>
+      <div class="bar-track boss-track">
+        <div id="boss-hp-fill" class="boss-fill"></div>
+      </div>
+    </div>
+    <div id="toast-feed"></div>
+  </section>
+
+  <!-- Top Right Atmosphere & Camera / Audio Controls -->
+  <aside id="hud-top-right" class="right-stack">
+    <div class="glass-card bar-row" role="group" aria-label="极地天色">
+      <button class="mood-btn active" data-mood="aurora" title="极夜翡翠极光">极夜极光</button>
+      <button class="mood-btn" data-mood="storm" title="血月太阳磁暴">血月磁暴</button>
+      <button class="mood-btn" data-mood="dawn" title="极昼冰阳斜照">极昼冰阳</button>
+    </div>
+    <div class="glass-card bar-row">
+      <button id="btn-demo" class="act-btn" title="开启 AI 智能指挥官自动建塔放招 (T)">AI 指挥: 关</button>
+      <button id="btn-camera" class="act-btn" title="切换非追尾电影视角 (C)">视角: 战术沙盘</button>
+      <button id="btn-speed" class="act-btn" title="切换战斗速度 (F)">倍速: 1×</button>
+      <button id="btn-bgm" class="act-btn active" title="背景音乐开关 (B)">音乐: 开</button>
+      <button id="btn-sound" class="act-btn active" title="战斗音效开关 (M)">音效: 开</button>
+    </div>
+  </aside>
+
+  <!-- Selected Tower Upgrade / Sell Floating Inspector -->
+  <div id="tower-inspector" class="glass-card inspector hidden">
+    <div class="insp-head">
+      <span id="insp-badge" class="insp-dot"></span>
+      <div>
+        <strong id="insp-name">光棱折射塔</strong>
+        <small id="insp-stats">LV.1 · 射程 7.8 · 灼烧折射</small>
+      </div>
+      <button id="btn-insp-close" class="mini-close" title="关闭">×</button>
+    </div>
+    <div class="insp-actions">
+      <button id="btn-upgrade" class="insp-btn upgrade" title="升级炮塔 (U)">
+        <span>升级 Lv.2</span>
+        <strong id="insp-upg-cost">120 晶核</strong>
+      </button>
+      <button id="btn-sell" class="insp-btn sell" title="回收炮塔 (X)">
+        <span>回收</span>
+        <strong id="insp-sell-val">+75</strong>
+      </button>
+    </div>
+  </div>
+
+  <!-- Bottom Tactical Build & Ultimate Dock -->
+  <footer id="hud-bottom" class="bottom-wrap">
+    <div class="glass-card build-dock">
+      <div class="tower-row" role="group" aria-label="建造晶塔">
+        <button class="tower-btn active" data-tower="prism" title="光棱折射塔 (1)">
+          <span class="hotkey">1</span>
+          <span class="swatch prism"></span>
+          <div class="t-info">
+            <strong>光棱折射塔</strong>
+            <small>炽金激光 · 折射分叉</small>
+          </div>
+          <span class="cost">100</span>
+        </button>
+
+        <button class="tower-btn" data-tower="tesla" title="特斯拉电弧塔 (2)">
+          <span class="hotkey">2</span>
+          <span class="swatch tesla"></span>
+          <div class="t-info">
+            <strong>特斯拉电弧</strong>
+            <small>高压分形 · 链式跳弹</small>
+          </div>
+          <span class="cost">120</span>
+        </button>
+
+        <button class="tower-btn" data-tower="mortar" title="轨道重炮塔 (3)">
+          <span class="hotkey">3</span>
+          <span class="swatch mortar"></span>
+          <div class="t-info">
+            <strong>熔岩重炮塔</strong>
+            <small>抛物高爆 · 破片溅射</small>
+          </div>
+          <span class="cost">140</span>
+        </button>
+
+        <button class="tower-btn" data-tower="cryo" title="极寒霜晶塔 (4)">
+          <span class="hotkey">4</span>
+          <span class="swatch cryo"></span>
+          <div class="t-info">
+            <strong>极寒霜晶塔</strong>
+            <small>冰环脉冲 · 范围减速</small>
+          </div>
+          <span class="cost">90</span>
+        </button>
+      </div>
+      <div id="status-tip" class="dock-tip">
+        点击冰原发光六角基座建造晶塔 · 点击已有晶塔可升至 Lv.3 · 按 <code>Space</code> 降下天基轨道光柱 · 按 <code>T</code> 一键 AI 指挥
+      </div>
+    </div>
+
+    <div class="glass-card command-dock">
+      <button id="btn-orbital" class="orbital-btn" title="释放天基轨道光柱清屏 (Space)">
+        <div class="orb-bg"><div id="orbital-fill"></div></div>
+        <div class="orb-content">
+          <span class="orb-tag">SPACE</span>
+          <div class="orb-text">
+            <strong>天基轨道光柱</strong>
+            <small id="orbital-status">充能中 65%</small>
+          </div>
+        </div>
+      </button>
+
+      <button id="btn-next-wave" class="wave-btn" title="立即召唤下一波敌军并获得提前奖励 (N)">
+        <span class="orb-tag">N</span>
+        <div>
+          <strong id="wave-btn-title">提前迎敌</strong>
+          <small id="wave-btn-sub">波次进行中</small>
+        </div>
+      </button>
+    </div>
+  </footer>
+
+  <!-- Game Over / Victory Replay Modal -->
+  <section id="screen-gameover" class="modal hidden">
+    <div class="glass-card modal-card">
+      <div class="modal-eyebrow">THERMAL CORE BREACHED // 防线报告</div>
+      <h2 id="modal-title">极地防线失守</h2>
+      <p id="modal-desc">敌军突破了地热晶核反应堆，但你的晶塔矩阵留下了辉煌战绩。</p>
+      <div class="modal-stats">
+        <div><span>坚守波次</span><strong id="final-wave">0</strong></div>
+        <div><span>累计击毁</span><strong id="final-kills">0</strong></div>
+        <div><span>最高积分</span><strong id="final-score">0</strong></div>
+      </div>
+      <button id="btn-restart" class="restart-btn">重铸冰原防线 (R)</button>
+    </div>
+  </section>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

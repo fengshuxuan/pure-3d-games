@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" href="data:," />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>水乡浮岛 · 江南微缩箱庭 // FLOATING JIANGNAN</title>
+  <link rel="stylesheet" href="./src/styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../../vendor/three/build/three.module.js",
+        "three/addons/": "../../vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  <div id="vignette"></div>
+
+  <!-- Top Left Title & Scenic Harmony Seal -->
+  <header id="hud-top-left" class="ink-panel title-panel">
+    <div class="title-row">
+      <span class="seal-stamp">水乡</span>
+      <div class="title-text">
+        <h1>水乡浮岛</h1>
+        <p class="subtitle">云端江南微缩箱庭</p>
+      </div>
+    </div>
+    <div class="harmony-row">
+      <div class="metric">
+        <span class="metric-label">雅韵值</span>
+        <strong id="harmony-val">0</strong>
+      </div>
+      <div class="metric-divider"></div>
+      <div class="metric">
+        <span class="metric-label">亭台楼阁</span>
+        <strong id="tile-count">0</strong>
+      </div>
+      <div class="metric-divider"></div>
+      <div class="metric">
+        <span class="metric-label">雅号</span>
+        <strong id="mood-rank" class="rank-text">烟波初成</strong>
+      </div>
+    </div>
+  </header>
+
+  <!-- Top Right Weather & Camera Controls -->
+  <aside id="hud-top-right" class="top-right-stack">
+    <div class="ink-panel weather-bar" role="group" aria-label="四时天色">
+      <button class="weather-btn active" data-weather="morning">朝霞</button>
+      <button class="weather-btn" data-weather="rain">烟雨</button>
+      <button class="weather-btn" data-weather="sunset">落日</button>
+      <button class="weather-btn" data-weather="snow">雪夜</button>
+    </div>
+    <div class="ink-panel action-bar">
+      <button id="btn-orbit" class="icon-btn" title="自动环绕漫游 (R)">漫游</button>
+      <button id="btn-random" class="icon-btn" title="随机生成新浮岛">换岛</button>
+      <button id="btn-clear" class="icon-btn" title="清空为静水">清空</button>
+      <button id="btn-bgm" class="icon-btn active" title="江南背景音乐 (B)">音乐: 开</button>
+      <button id="btn-sound" class="icon-btn active" title="古琴互动音效 (M)">古琴: 开</button>
+      <button id="btn-photo" class="icon-btn" title="纯净赏景模式 (H)">赏景</button>
+    </div>
+  </aside>
+
+  <!-- Toast feedback -->
+  <div id="toast-box"></div>
+
+  <!-- Photo mode exit pill (visible only in photo mode) -->
+  <button id="btn-exit-photo" class="exit-photo-btn hidden">退出赏景 (H)</button>
+
+  <!-- Bottom Centered Tool Dock -->
+  <footer id="hud-bottom" class="ink-panel tool-dock">
+    <div class="tool-group" role="group" aria-label="建造笔刷">
+      <button class="tool-btn active" data-tool="house">
+        <span class="tool-badge">壹</span>
+        <span class="tool-name">飞檐楼阁</span>
+        <span class="tool-desc">点水起屋 · 叠建宝塔</span>
+      </button>
+      <button class="tool-btn" data-tool="bridge">
+        <span class="tool-badge">贰</span>
+        <span class="tool-name">青石拱桥</span>
+        <span class="tool-desc">跨水连岸 · 自动转向</span>
+      </button>
+      <button class="tool-btn" data-tool="garden">
+        <span class="tool-badge">叁</span>
+        <span class="tool-name">垂柳园林</span>
+        <span class="tool-desc">绿柳红枫 · 太湖奇石</span>
+      </button>
+      <button class="tool-btn" data-tool="lotus">
+        <span class="tool-badge">肆</span>
+        <span class="tool-name">荷塘画舫</span>
+        <span class="tool-desc">碧荷映灯 · 泊舟听水</span>
+      </button>
+      <button class="tool-btn danger" data-tool="erase">
+        <span class="tool-badge">伍</span>
+        <span class="tool-name">退拆归水</span>
+        <span class="tool-desc">右键亦可 · 逐层拆除</span>
+      </button>
+    </div>
+    <div class="dock-hint">
+      左键建造 / 叠层 · 右键拆除 · 拖拽旋转 · 滚轮缩放 · 快捷键 <code>1-5</code> 切笔刷 · <code>H</code> 赏景
+    </div>
+  </footer>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

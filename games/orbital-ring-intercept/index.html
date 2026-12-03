@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>星环拦截 · 轨道防线 // ORBITAL RING INTERCEPT</title>
+  <link rel="stylesheet" href="./src/styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../../vendor/three/build/three.module.js",
+        "three/addons/": "../../vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- Screen-space projected target lock brackets & combat reticle -->
+  <div id="hud-markers"></div>
+  <div id="reticle" class="reticle hidden">
+    <div class="reticle-ring"></div>
+    <div class="reticle-dot"></div>
+    <div id="lock-readout" class="lock-readout hidden">LOCK 0/6</div>
+  </div>
+  <div id="damage-vignette"></div>
+
+  <!-- Top Tactical Flight HUD -->
+  <header id="hud-top" class="hud hidden">
+    <div class="flight-card left-telemetry">
+      <div class="eyebrow-row">
+        <span class="beacon"></span>
+        <span id="wave-label">WAVE 01 // 先锋侦察编队</span>
+      </div>
+      <div class="score-line">
+        <span class="dim">SCORE</span>
+        <strong id="score-val" class="mono">000000</strong>
+      </div>
+      <div class="mini-row">
+        <span>击毁 <strong id="kills-val">0</strong></span>
+        <span>敌情 <strong id="hostiles-val">0</strong></span>
+        <span>最高 <strong id="best-val">0</strong></span>
+      </div>
+    </div>
+
+    <!-- Dreadnought Boss / Defense Line Progress -->
+    <div id="boss-bar-wrap" class="flight-card boss-panel hidden">
+      <div class="boss-title-row">
+        <span class="warn-tag">BOSS ALERT</span>
+        <span id="boss-name">「利维坦」级轨道母舰</span>
+        <span id="boss-turrets" class="mono-sm">炮台 6/6</span>
+      </div>
+      <div class="boss-track">
+        <div id="boss-hp-fill"></div>
+      </div>
+    </div>
+
+    <div class="flight-card right-controls">
+      <button id="btn-autopilot" class="tac-btn" title="AI 王牌代打 (T)">AI 王牌: 关</button>
+      <button id="btn-camera" class="tac-btn" title="切换视角 (C)">视角: 追尾</button>
+      <button id="btn-bgm" class="tac-btn active" title="背景音乐 (B)">音乐: 开</button>
+      <button id="btn-sound" class="tac-btn active" title="音效开关 (M)">音效: 开</button>
+      <button id="btn-pause" class="tac-btn" title="暂停 (P)">暂停</button>
+    </div>
+  </header>
+
+  <!-- Center Tactical Callouts -->
+  <div id="callout-stack"></div>
+
+  <!-- Bottom Cockpit Gauges -->
+  <footer id="hud-bottom" class="hud hidden">
+    <div class="flight-card status-panel">
+      <div class="bar-group">
+        <div class="bar-label">
+          <span>ENERGY SHIELD // 能量护盾</span>
+          <span id="shield-pct" class="mono-sm">100%</span>
+        </div>
+        <div class="bar-track"><div id="shield-fill" class="fill-cyan"></div></div>
+      </div>
+      <div class="bar-group">
+        <div class="bar-label">
+          <span>HULL ARMOR // 机体装甲</span>
+          <span id="hull-pct" class="mono-sm">100%</span>
+        </div>
+        <div class="bar-track"><div id="hull-fill" class="fill-amber"></div></div>
+      </div>
+    </div>
+
+    <div class="flight-card weapons-panel">
+      <div class="weapon-row">
+        <div class="weapon-badge">
+          <span class="w-key">LMB / SPACE</span>
+          <span class="w-name">双联离子炮</span>
+        </div>
+        <div class="weapon-badge missile" id="missile-badge">
+          <span class="w-key">RMB / E</span>
+          <span id="missile-status" class="w-name">齐射导弹就绪</span>
+        </div>
+      </div>
+      <div class="bar-group">
+        <div class="bar-label">
+          <span>AFTERBURNER // 推进过载 (SHIFT)</span>
+          <span id="boost-pct" class="mono-sm">100%</span>
+        </div>
+        <div class="bar-track"><div id="boost-fill" class="fill-boost"></div></div>
+      </div>
+      <div class="flight-hint">鼠标瞄准 · WASD 机动 · 右键/E 按住多目标锁定齐射 · Q 桶滚闪避</div>
+    </div>
+  </footer>
+
+  <!-- Title Screen (Live Orbital Ring Flyby behind it) -->
+  <section id="screen-title" class="overlay">
+    <div class="briefing-card">
+      <div class="brief-eyebrow">SATURNIAN ORBITAL DEFENSE // SECTOR-07</div>
+      <h1>星环拦截<span class="sep">·</span>轨道防线</h1>
+      <p class="brief-sub">巨行星冰环 3D 太空缠斗 · 锁定齐射导弹 · 母舰炮台拆解</p>
+      <div class="tag-strip">
+        <span>土星冰环空域</span>
+        <span>六目标追踪齐射</span>
+        <span>利维坦母舰 Boss 战</span>
+        <span>桶滚无敌闪避</span>
+      </div>
+      <div class="btn-row">
+        <button id="btn-start" class="btn-primary">战机弹射 // LAUNCH</button>
+        <button id="btn-demo" class="btn-secondary">AI 王牌自动空战</button>
+      </div>
+      <div class="brief-controls">
+        鼠标移动瞄准转向 · <code>WASD</code> 机动 · <code>左键/Space</code> 开火 · <code>右键/E</code> 锁定齐射 · <code>Shift</code> 加速 · <code>Q</code> 桶滚
+      </div>
+    </div>
+  </section>
+
+  <!-- Pause Overlay -->
+  <section id="screen-pause" class="overlay hidden">
+    <div class="briefing-card compact">
+      <div class="brief-eyebrow">TACTICAL PAUSE</div>
+      <h2>作战暂挂</h2>
+      <div class="btn-row">
+        <button id="btn-resume" class="btn-primary">恢复交战</button>
+        <button id="btn-restart-pause" class="btn-secondary">重新出击</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mission Complete / Game Over Overlay -->
+  <section id="screen-end" class="overlay hidden">
+    <div class="briefing-card">
+      <div id="end-eyebrow" class="brief-eyebrow">MISSION COMPLETE</div>
+      <h2 id="end-title">轨道防线已守住</h2>
+      <div class="stats-grid">
+        <div class="stat-cell">
+          <span>最终战绩</span>
+          <strong id="end-score" class="cyan">0</strong>
+        </div>
+        <div class="stat-cell">
+          <span>历史最高</span>
+          <strong id="end-best" class="amber">0</strong>
+        </div>
+        <div class="stat-cell">
+          <span>击毁目标</span>
+          <strong id="end-kills">0</strong>
+        </div>
+        <div class="stat-cell">
+          <span>导弹命中</span>
+          <strong id="end-missiles" class="crimson">0</strong>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button id="btn-retry" class="btn-primary">再次出击 (R)</button>
+        <button id="btn-back-title" class="btn-secondary">返回机库</button>
+      </div>
+    </div>
+  </section>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

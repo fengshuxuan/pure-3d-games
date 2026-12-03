@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>碧海摩托艇 · 极速劈浪 // AZURE JET RUSH</title>
+  <link rel="stylesheet" href="./src/styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../../vendor/three/build/three.module.js",
+        "three/addons/": "../../vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- Water spray & turbo speed edge overlay -->
+  <div id="spray-vignette"></div>
+  <div id="hit-flash"></div>
+
+  <!-- Top Racing Telemetry HUD -->
+  <header id="hud-top" class="hud hidden">
+    <div class="race-card left-card">
+      <div class="zone-row">
+        <span class="live-dot"></span>
+        <span id="zone-label">STAGE 01 // 翡翠珊瑚泻湖</span>
+      </div>
+      <div class="score-line">
+        <span class="sub">SCORE</span>
+        <strong id="score-val" class="mono">000000</strong>
+      </div>
+      <div class="mini-stats">
+        <span>航程 <strong id="dist-val">0.00</strong> km</span>
+        <span>浮标 <strong id="gates-val">0</strong></span>
+        <span>最高 <strong id="best-val">0</strong></span>
+      </div>
+    </div>
+
+    <div id="trick-banner" class="trick-banner hidden">
+      <div id="trick-mult" class="trick-mult">×2.0</div>
+      <div id="trick-name" class="trick-name">HYDRO FLIP</div>
+      <div class="trick-bar"><div id="trick-bar-fill"></div></div>
+    </div>
+
+    <div class="race-card right-controls">
+      <button id="btn-time" class="pill-btn" title="切换天色 (L)">天色: 晴空</button>
+      <button id="btn-autopilot" class="pill-btn" title="AI 冠军巡航 (T)">AI 领航: 关</button>
+      <button id="btn-camera" class="pill-btn" title="切换视角 (C)">视角: 追尾</button>
+      <button id="btn-bgm" class="pill-btn active" title="背景音乐 (B)">音乐: 开</button>
+      <button id="btn-sound" class="pill-btn active" title="音效开关 (M)">音效: 开</button>
+      <button id="btn-pause" class="pill-btn" title="暂停 (P)">暂停</button>
+    </div>
+  </header>
+
+  <!-- Center Dynamic Callouts (AIR STUNT / SPLASH / GATE CHAIN) -->
+  <div id="callout-feed"></div>
+
+  <!-- Bottom Cockpit Gauges -->
+  <footer id="hud-bottom" class="hud hidden">
+    <div class="race-card hull-card">
+      <div class="gauge-label">
+        <span>HULL STABILITY // 艇体耐久</span>
+        <span id="air-badge" class="air-badge hidden">AIRBORNE · 按 Q/E 特技!</span>
+      </div>
+      <div id="hull-pips" class="hull-pips">
+        <span class="pip active"></span>
+        <span class="pip active"></span>
+        <span class="pip active"></span>
+        <span class="pip active"></span>
+      </div>
+      <div class="key-strip">
+        <span><kbd>A</kbd><kbd>D</kbd> 压弯劈浪</span>
+        <span><kbd>SPACE</kbd> 涡轮喷射</span>
+        <span><kbd>Q</kbd><kbd>E</kbd> 空中特技</span>
+      </div>
+    </div>
+
+    <div class="race-card speed-card">
+      <div class="speed-display">
+        <span id="speed-val" class="speed-num">95</span>
+        <span class="speed-unit">KNOTS</span>
+      </div>
+      <div class="turbo-wrap">
+        <div class="gauge-label">
+          <span>HYDRO TURBO // 涡轮氮气</span>
+          <span id="turbo-pct" class="mono-sm">100%</span>
+        </div>
+        <div class="turbo-track">
+          <div id="turbo-fill"></div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Title Screen (Live Tropical Lagoon Jet-Ski Cruising Behind It) -->
+  <section id="screen-title" class="overlay">
+    <div class="hero-card">
+      <div class="eyebrow">TROPICAL VOLCANO LAGOON // HYDRO CIRCUIT</div>
+      <h1>碧海摩托艇<span class="accent">·</span>极速劈浪</h1>
+      <p class="subtitle">纯 Three.js 热带泻湖 3D 水上竞速 · 腾空特技 · 涡轮喷浪</p>
+      <div class="badges">
+        <span>翡翠透光大浪</span>
+        <span>跳台腾空 360° 特技</span>
+        <span>火山海蚀拱门与飞瀑</span>
+        <span>晴空 / 落日一键切换</span>
+      </div>
+      <div class="cta-row">
+        <button id="btn-start" class="btn-primary">点火下水 // START RACE</button>
+        <button id="btn-demo" class="btn-secondary">AI 冠军自动劈浪</button>
+      </div>
+      <div class="controls-note">
+        操控：<code>A / D</code> 或 <code>← / →</code> 压弯 · <code>Space / W</code> 涡轮加速 · 飞跃空中按 <code>Q / E</code> 耍特技充能 · <code>L</code> 切落日
+      </div>
+    </div>
+  </section>
+
+  <!-- Pause Overlay -->
+  <section id="screen-pause" class="overlay hidden">
+    <div class="hero-card compact">
+      <div class="eyebrow">RACE PAUSED</div>
+      <h2>海面休整中</h2>
+      <div class="cta-row">
+        <button id="btn-resume" class="btn-primary">继续劈浪</button>
+        <button id="btn-restart-pause" class="btn-secondary">重新出发</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Game Over Telemetry Overlay -->
+  <section id="screen-gameover" class="overlay hidden">
+    <div class="hero-card">
+      <div class="eyebrow">RUN COMPLETE // 航程结算</div>
+      <h2>劈浪之旅结束</h2>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <span>最终得分</span>
+          <strong id="go-score" class="aqua">0</strong>
+        </div>
+        <div class="stat-box">
+          <span>历史最高</span>
+          <strong id="go-best" class="gold">0</strong>
+        </div>
+        <div class="stat-box">
+          <span>劈浪航程</span>
+          <strong id="go-dist">0.00 km</strong>
+        </div>
+        <div class="stat-box">
+          <span>空中特技</span>
+          <strong id="go-stunts" class="coral">0 次</strong>
+        </div>
+        <div class="stat-box">
+          <span>穿过浮标</span>
+          <strong id="go-gates">0 个</strong>
+        </div>
+        <div class="stat-box">
+          <span>极速航速</span>
+          <strong id="go-topspeed">0 kn</strong>
+        </div>
+      </div>
+      <div class="cta-row">
+        <button id="btn-retry" class="btn-primary">再次劈浪 (R)</button>
+        <button id="btn-back-title" class="btn-secondary">返回海岸</button>
+      </div>
+    </div>
+  </section>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
