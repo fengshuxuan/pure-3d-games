@@ -88,6 +88,28 @@ npx serve .
 
 ---
 
+## 同款制作 Agent Skill（单 Agent 开箱即用）
+
+仓库已一并开源制作这 7 款纯代码 3D 小游戏的同款工作流 Skill：[`skills/pure-threejs-game/`](skills/pure-threejs-game/)。
+
+- **单 Agent 独立运行**：无需额外桥接其他 CLI 或多工具编排，任何支持读写文件、命令行与浏览器工具的 AI Coding Agent（Claude Code、Antigravity、Cursor、Codex、Windsurf 等）加载即用；
+- **完整两步法沉淀**：包含「Phase 1 零外部资产 0→1 可玩原型」→「Phase 2 看真实运行截图做图形学重构（去掉塑料积木感）」→「浏览器 0 报错验收」，以及 `UnrealBloomPass` 防 `NaN` 黑闪、第一人称防穿模、双总线 WebAudio 等实战避坑手册。
+
+### 安装方式
+
+```bash
+# 方式 1：使用 skills CLI 一键安装
+npx skills add fengshuxuan/pure-3d-games
+
+# 方式 2：手动复制到你所用 Agent 的 skills 目录
+# 例如复制到 ~/.claude/skills/pure-threejs-game/ 或 ~/.gemini/config/skills/pure-threejs-game/
+```
+
+加载后直接对你的 Agent 说，例如：
+> 「用 pure-threejs-game 帮我从零做一款纯代码 3D 网页小游戏，题材是……，先做出可玩原型并截图，再对照截图做一轮画质重构去掉积木感。」
+
+---
+
 ## 目录结构
 
 ```text
@@ -100,6 +122,10 @@ npx serve .
 │   ├── aurora-bastion/
 │   ├── azure-jet-rush/
 │   └── orbital-ring-intercept/
+├── skills/
+│   └── pure-threejs-game/     # 同款纯代码 3D 游戏制作 Agent Skill（单 Agent 通用版）
+│       ├── SKILL.md
+│       └── references/
 ├── vendor/three/              # 本地精简 Three.js ES 模块（零 CDN 依赖）
 ├── docs/previews/             # README 预览截图
 ├── LICENSE                    # MIT 开源协议
